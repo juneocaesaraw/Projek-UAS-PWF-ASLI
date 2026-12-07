@@ -18,16 +18,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])
         ->name('dashboard');
 
-    // Halaman perpustakaan untuk Admin dan Petugas
-    Route::middleware('role:admin,petugas')->group(function () {
-        Route::resource('books', BookController::class);
-        Route::resource('members', MemberController::class);
-
-        // Kategori: Admin dan Petugas hanya bisa melihat
-        Route::resource('categories', CategoryController::class)
-            ->only(['index', 'show']);
-    });
-
     // Pengelolaan kategori khusus Admin
     Route::middleware('role:admin')->group(function () {
         Route::resource('categories', CategoryController::class)
@@ -35,6 +25,16 @@ Route::middleware('auth')->group(function () {
 
         // Manajemen pengguna khusus Admin
         Route::resource('users', UserController::class);
+    });
+
+    // Halaman perpustakaan untuk Admin dan Petugas
+    Route::middleware('role:admin,petugas')->group(function () {
+        Route::resource('books', BookController::class);
+        Route::resource('members', MemberController::class);
+
+        // Admin dan Petugas hanya bisa melihat kategori
+        Route::resource('categories', CategoryController::class)
+            ->only(['index', 'show']);
     });
 
     // Profil pengguna
